@@ -8,12 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Pencil, Trash2, ShieldAlert } from "lucide-react";
-import { format, startOfMonth, endOfMonth } from "date-fns";
+import { format } from "date-fns";
 import { EditSaleDialog } from "@/components/sales/EditSaleDialog";
 import { DeleteSaleDialog } from "@/components/sales/DeleteSaleDialog";
 import { fetchClientNames, fetchRealizedSales, toPeriodRange } from "@/lib/finance/revenue";
-import { useNavigationState } from "@/hooks/useNavigationState";
-import { isNavigationDate } from "@/lib/navigationPersistence";
+import { useNavigationPeriod } from "@/hooks/useNavigationState";
 
 
 const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -25,9 +24,9 @@ export default function SalesHistory() {
 
   useEffect(() => { document.title = "Histórico de Vendas | Beauty Core"; }, []);
 
-  const now = new Date();
-  const [startDate, setStartDate] = useNavigationState("sales-history.start", format(startOfMonth(now), "yyyy-MM-dd"), isNavigationDate);
-  const [endDate, setEndDate] = useNavigationState("sales-history.end", format(endOfMonth(now), "yyyy-MM-dd"), isNavigationDate);
+  const period = useNavigationPeriod("sales-history", "month");
+  const startDate = format(period.startDate, "yyyy-MM-dd");
+  const endDate = format(period.endDate, "yyyy-MM-dd");
   const [search, setSearch] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -107,11 +106,11 @@ export default function SalesHistory() {
         <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <Label className="text-xs">De</Label>
-            <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <Input type="date" value={startDate} onChange={(e) => { if (e.target.value) period.setRange(new Date(`${e.target.value}T00:00:00`), period.endDate); }} />
           </div>
           <div>
             <Label className="text-xs">Até</Label>
-            <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            <Input type="date" value={endDate} onChange={(e) => { if (e.target.value) period.setRange(period.startDate, new Date(`${e.target.value}T23:59:59.999`)); }} />
           </div>
           <div className="md:col-span-2">
             <Label className="text-xs">Buscar (cliente, serviço, profissional)</Label>

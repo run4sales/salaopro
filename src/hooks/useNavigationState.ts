@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type SetStateAction } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { isNavigationDate, navigationScope, readNavigation, writeNavigation } from "@/lib/navigationPersistence";
+import { navigationChoice } from "@/lib/navigationPersistence";
+import { resolveNavigationPeriod, type NavigationPeriod } from "@/lib/navigationPeriod";
 
 /** Only pass navigation primitives/IDs, never records, search text, drafts or credentials. */
 export function useNavigationState<T>(key: string, initial: T | (() => T), valid: (value: unknown) => value is T) {
@@ -34,4 +36,31 @@ export function useNavigationDate(key: string, initial: Date) {
   }, [setValue]);
   const date = useMemo(() => new Date(value), [value]);
   return [date, setDate] as const;
+}
+
+/** Absolute endpoints belong only to a custom selection; relative modes roll forward. */
+export function useNavigationPeriod(key: string, initial: Exclude<NavigationPeriod, "custom">, modeKey = `${key}.period`) {
+  const [period, setPeriod] = useNavigationState<NavigationPeriod>(modeKey, initial, navigationChoice("7", "15", "30", "month", "month-to-date", "custom"));
+  const defaults = resolveNavigationPeriod(initial, new Date(), new Date());
+  const [customStart, setCustomStart] = useNavigationDate(`${key}.start`, defaults.start);
+  const [customEnd, setCustomEnd] = useNavigationDate(`${key}.end`, defaults.end);
+  const [day, setDay] = useState(() => new Date().toDateString());
+  useEffect(() => {
+    const refresh = () => setDay(new Date().toDateString());
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const range = useMemo(() => resolveNavigationPeriod(period, customStart, customEnd), [period, customStart, customEnd, day]);
+  const setRange = useCallback((start: Date, end: Date, next: NavigationPeriod = "custom") => {
+    setCustomStart(start);
+    setCustomEnd(end);
+    setPeriod(next);
+  }, [setCustomStart, setCustomEnd, setPeriod]);
+  return { startDate: range.start, endDate: range.end, period, setRange };
 }

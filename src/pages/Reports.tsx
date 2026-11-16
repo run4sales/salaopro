@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigationDate, useNavigationState } from "@/hooks/useNavigationState";
+import { useNavigationPeriod, useNavigationState } from "@/hooks/useNavigationState";
 import { navigationChoice } from "@/lib/navigationPersistence";
 import { Navigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PeriodFilter, PeriodPreset, applyPreset } from "@/components/reports/PeriodFilter";
+import { PeriodFilter } from "@/components/reports/PeriodFilter";
 import { FinancialDashboardReport } from "@/components/reports/FinancialDashboardReport";
 import { RevenueGeneralReport } from "@/components/reports/RevenueGeneralReport";
 import { ProfessionalServicesReport } from "@/components/reports/ProfessionalServicesReport";
@@ -29,10 +29,8 @@ export default function Reports() {
     canonical.href = window.location.href;
   }, []);
 
-  const initial = applyPreset("30");
-  const [startDate, setStartDate] = useNavigationDate("reports.start", initial.start);
-  const [endDate, setEndDate] = useNavigationDate("reports.end", initial.end);
-  const [preset, setPreset] = useNavigationState<PeriodPreset>("reports.preset", "30", navigationChoice("7", "15", "30", "custom"));
+  const { startDate, endDate, period, setRange } = useNavigationPeriod("reports", "30", "reports.preset");
+  const preset = period === "month" || period === "month-to-date" ? "30" : period;
   const [tab, setTab] = useNavigationState<string>("reports.tab", "financial-dashboard", navigationChoice("financial-dashboard", "revenue", "pro", "commissions", "expenses", "cashflow", "cancellations", "receivables"));
 
   if (!user) return <Navigate to="/auth" replace />;
@@ -49,7 +47,7 @@ export default function Reports() {
             startDate={startDate}
             endDate={endDate}
             preset={preset}
-            onChange={(s, e, p) => { setStartDate(s); setEndDate(e); setPreset(p); }}
+            onChange={setRange}
           />
         </div>
       </header>

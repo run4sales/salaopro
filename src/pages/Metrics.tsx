@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import { DateRangePicker } from "@/components/reports/DateRangePicker";
@@ -7,7 +7,7 @@ import { FinanceMetrics } from "@/components/metrics/FinanceMetrics";
 import { ClientMetrics } from "@/components/metrics/ClientMetrics";
 import { OperationMetrics } from "@/components/metrics/OperationMetrics";
 import { InsightsMetrics } from "@/components/metrics/InsightsMetrics";
-import { useNavigationDate, useNavigationState } from "@/hooks/useNavigationState";
+import { useNavigationPeriod, useNavigationState } from "@/hooks/useNavigationState";
 import { navigationChoice } from "@/lib/navigationPersistence";
 
 export default function Metrics() {
@@ -24,15 +24,11 @@ export default function Metrics() {
     canonical.href = window.location.href;
   }, []);
 
-  if (!user) return <Navigate to="/auth" replace />;
-
   // Período padrão: mês corrente
-  const startDefault = useMemo(() => { const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d; }, []);
-  const endDefault = useMemo(() => { const d = new Date(); d.setHours(23,59,59,999); return d; }, []);
-
-  const [startDate, setStartDate] = useNavigationDate("metrics.start", startDefault);
-  const [endDate, setEndDate] = useNavigationDate("metrics.end", endDefault);
+  const { startDate, endDate, setRange } = useNavigationPeriod("metrics", "month-to-date");
   const [tab, setTab] = useNavigationState<string>("metrics.tab", "finance", navigationChoice("finance", "clients", "ops", "insights"));
+
+  if (!user) return <Navigate to="/auth" replace />;
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,7 +40,7 @@ export default function Metrics() {
       </header>
 
       <main className="container mx-auto px-4 py-8 space-y-6">
-        <DateRangePicker startDate={startDate} endDate={endDate} onChange={(s, e) => { setStartDate(s); setEndDate(e); }} />
+        <DateRangePicker startDate={startDate} endDate={endDate} onChange={setRange} />
 
         <div className="rounded-md border bg-card p-4">
           <Tabs value={tab} onValueChange={setTab}>
