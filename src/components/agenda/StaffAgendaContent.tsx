@@ -95,7 +95,6 @@ export default function EmployeeAgendaContent() {
 
   const startService = async (appointment: any) => {
     try {
-      await supabase.from("appointments").update({ status: "in_service" }).eq("id", appointment.id);
       await ensureComandaForAppointment({
         establishment_id: appointment.establishment_id,
         appointment_id: appointment.id,

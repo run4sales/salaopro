@@ -3091,6 +3091,10 @@ export type Database = {
       }
       delete_payable: { Args: { p_id: string }; Returns: undefined }
       enqueue_asaas_audit: { Args: { p_url: string }; Returns: undefined }
+      ensure_appointment_comanda: {
+        Args: { p_appointment: string; p_establishment: string }
+        Returns: string
+      }
       financial_recurrence_step: {
         Args: { freq: string; mult?: number }
         Returns: string

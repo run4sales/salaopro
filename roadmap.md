@@ -1,5 +1,11 @@
 # Roadmap
 
+## Comandas duplicadas
+- [x] Identificar duplicidades reais; cancelar 10 cópias abertas comprovadas sem apagar itens ou pagamentos
+- [x] Tornar abertura atômica e proteger pedidos simultâneos, pedidos diretos e novas tentativas
+- [x] Validar regras com funções do banco em tabelas temporárias e executar 17 testes de regressão
+- [ ] Validar abertura completa no navegador (conta autorizada não possui atendimentos; criação de usuário temporário indisponível)
+
 ## Contas a Receber
 - [ ] Persistência, permissões administrativas, auditoria e recebimentos parciais atômicos
 - [ ] Listagem, indicadores, filtros, cadastro, edição e cancelamento

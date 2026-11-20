@@ -80,9 +80,9 @@ export function AppointmentDetailsDialog({
   };
 
   const startService = async () => {
+    await statusGate.current.run(async () => {
+    setUpdating(true);
     try {
-      const { error: statusError } = await supabase.from("appointments").update({ status: "in_service" }).eq("id", appointment.id);
-      if (statusError) throw statusError;
       await ensureComandaForAppointment({
         establishment_id: appointment.establishment_id,
         appointment_id: appointment.id,
@@ -96,7 +96,10 @@ export function AppointmentDetailsDialog({
       navigate("/atendimentos");
     } catch (e: any) {
       toast({ title: "Erro", description: e.message, variant: "destructive" });
+    } finally {
+      setUpdating(false);
     }
+    });
   };
 
   const end = new Date(new Date(appointment.appointment_date).getTime() + Number(appointment.duration_minutes || 30) * 60_000);
@@ -139,7 +142,7 @@ export function AppointmentDetailsDialog({
             )}
             {canOperate && <Button variant="outline" size="sm" onClick={onEdit}><Pencil className="h-3.5 w-3.5 mr-1" />Editar</Button>}
             {canOperate && !billing?.paid && !billing?.active && key !== "in_service" && key !== "completed" && key !== "canceled" && key !== "cancelled" && (
-            <Button size="sm" onClick={startService}><Play className="h-3.5 w-3.5 mr-1" />Iniciar</Button>
+            <Button size="sm" disabled={updating} onClick={startService}><Play className="h-3.5 w-3.5 mr-1" />{updating ? "Iniciando..." : "Iniciar"}</Button>
           )}
             {canOperate && billing?.active && !billing.paid && <Button size="sm" onClick={() => { onOpenChange(false); setComandaOpen(true); }}><CreditCard className="mr-1 h-4 w-4" />Faturar comanda</Button>}
             {canOperate && key !== "canceled" && key !== "cancelled" && (
