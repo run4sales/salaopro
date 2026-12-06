@@ -162,6 +162,13 @@
       "when": 1795137820760,
       "tag": "0022_atomic_appointment_comanda",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796591004895,
+      "tag": "0023_restrict_subscription_plans_read",
+      "breakpoints": true
     }
   ]
 }
