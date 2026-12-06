@@ -1075,7 +1075,10 @@ export type Database = {
           customer_package_id: string
           establishment_id: string
           id: string
+          kind_snapshot: string | null
+          name_snapshot: string | null
           service_id: string
+          unit_price_snapshot: number | null
           used: number
         }
         ComputedFields: never
@@ -1084,7 +1087,10 @@ export type Database = {
           customer_package_id: string
           establishment_id: string
           id?: string
+          kind_snapshot?: string | null
+          name_snapshot?: string | null
           service_id: string
+          unit_price_snapshot?: number | null
           used?: number
         }
         Update: {
@@ -1092,7 +1098,10 @@ export type Database = {
           customer_package_id?: string
           establishment_id?: string
           id?: string
+          kind_snapshot?: string | null
+          name_snapshot?: string | null
           service_id?: string
+          unit_price_snapshot?: number | null
           used?: number
         }
         Relationships: [
@@ -1128,8 +1137,10 @@ export type Database = {
           establishment_id: string
           expires_at: string
           id: string
+          name_snapshot: string | null
           package_id: string
           purchased_at: string
+          request_id: string | null
           sale_id: string | null
           starts_at: string
           status: string
@@ -1143,8 +1154,10 @@ export type Database = {
           establishment_id: string
           expires_at: string
           id?: string
+          name_snapshot?: string | null
           package_id: string
           purchased_at?: string
+          request_id?: string | null
           sale_id?: string | null
           starts_at?: string
           status?: string
@@ -1157,8 +1170,10 @@ export type Database = {
           establishment_id?: string
           expires_at?: string
           id?: string
+          name_snapshot?: string | null
           package_id?: string
           purchased_at?: string
+          request_id?: string | null
           sale_id?: string | null
           starts_at?: string
           status?: string
@@ -2180,6 +2195,7 @@ export type Database = {
           appointment_id: string | null
           card_machine_id: string | null
           client_id: string
+          commission_base_amount: number | null
           created_at: string
           created_by_user_id: string | null
           credit_used: number
@@ -2194,6 +2210,8 @@ export type Database = {
           installments: number | null
           net_amount: number | null
           notes: string | null
+          package_action: string | null
+          package_credit_id: string | null
           paid_now: number | null
           payment_method: string | null
           professional_id: string | null
@@ -2209,6 +2227,7 @@ export type Database = {
           appointment_id?: string | null
           card_machine_id?: string | null
           client_id: string
+          commission_base_amount?: number | null
           created_at?: string
           created_by_user_id?: string | null
           credit_used?: number
@@ -2223,6 +2242,8 @@ export type Database = {
           installments?: number | null
           net_amount?: number | null
           notes?: string | null
+          package_action?: string | null
+          package_credit_id?: string | null
           paid_now?: number | null
           payment_method?: string | null
           professional_id?: string | null
@@ -2237,6 +2258,7 @@ export type Database = {
           appointment_id?: string | null
           card_machine_id?: string | null
           client_id?: string
+          commission_base_amount?: number | null
           created_at?: string
           created_by_user_id?: string | null
           credit_used?: number
@@ -2251,6 +2273,8 @@ export type Database = {
           installments?: number | null
           net_amount?: number | null
           notes?: string | null
+          package_action?: string | null
+          package_credit_id?: string | null
           paid_now?: number | null
           payment_method?: string | null
           professional_id?: string | null
@@ -2283,6 +2307,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "sales_package_credit_id_fkey"
+            columns: ["package_credit_id"]
+            isOneToOne: false
+            referencedRelation: "customer_package_credits"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sales_receivable_id_fkey"
             columns: ["receivable_id"]
             isOneToOne: false
@@ -2304,6 +2335,7 @@ export type Database = {
           benefit_type: string
           client_id: string
           comanda_id: string | null
+          comanda_item_id: string | null
           consumed_at: string
           consumed_by: string | null
           establishment_id: string
@@ -2311,8 +2343,11 @@ export type Database = {
           package_credit_id: string | null
           professional_id: string | null
           reference_value: number
+          request_id: string | null
+          reversal_reason: string | null
           reversed_at: string | null
           reversed_by: string | null
+          sale_id: string | null
           service_id: string
           subscription_credit_id: string | null
         }
@@ -2322,6 +2357,7 @@ export type Database = {
           benefit_type: string
           client_id: string
           comanda_id?: string | null
+          comanda_item_id?: string | null
           consumed_at?: string
           consumed_by?: string | null
           establishment_id: string
@@ -2329,8 +2365,11 @@ export type Database = {
           package_credit_id?: string | null
           professional_id?: string | null
           reference_value: number
+          request_id?: string | null
+          reversal_reason?: string | null
           reversed_at?: string | null
           reversed_by?: string | null
+          sale_id?: string | null
           service_id: string
           subscription_credit_id?: string | null
         }
@@ -2339,6 +2378,7 @@ export type Database = {
           benefit_type?: string
           client_id?: string
           comanda_id?: string | null
+          comanda_item_id?: string | null
           consumed_at?: string
           consumed_by?: string | null
           establishment_id?: string
@@ -2346,8 +2386,11 @@ export type Database = {
           package_credit_id?: string | null
           professional_id?: string | null
           reference_value?: number
+          request_id?: string | null
+          reversal_reason?: string | null
           reversed_at?: string | null
           reversed_by?: string | null
+          sale_id?: string | null
           service_id?: string
           subscription_credit_id?: string | null
         }
@@ -2374,6 +2417,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "service_benefit_consumptions_comanda_item_id_fkey"
+            columns: ["comanda_item_id"]
+            isOneToOne: false
+            referencedRelation: "comanda_items"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "service_benefit_consumptions_establishment_id_fkey"
             columns: ["establishment_id"]
             isOneToOne: false
@@ -2392,6 +2442,13 @@ export type Database = {
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_benefit_consumptions_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
             referencedColumns: ["id"]
           },
           {
@@ -2956,6 +3013,7 @@ export type Database = {
           appointment_id: string | null
           card_machine_id: string | null
           client_id: string
+          commission_base_amount: number | null
           created_at: string
           created_by_user_id: string | null
           credit_used: number
@@ -2970,6 +3028,8 @@ export type Database = {
           installments: number | null
           net_amount: number | null
           notes: string | null
+          package_action: string | null
+          package_credit_id: string | null
           paid_now: number | null
           payment_method: string | null
           professional_id: string | null
@@ -3035,6 +3095,10 @@ export type Database = {
       can_manage_appointment_block: {
         Args: { p_establishment: string; p_professional: string }
         Returns: boolean
+      }
+      cancel_customer_package: {
+        Args: { p_package: string; p_reason: string }
+        Returns: undefined
       }
       checkout_receivable: {
         Args: {
@@ -3282,6 +3346,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      purchase_service_package: {
+        Args: {
+          p_amount: number
+          p_client: string
+          p_method: string
+          p_package: string
+          p_professional: string
+          p_request: string
+        }
+        Returns: string
+      }
       recalculate_client_stats: {
         Args: { p_client_id: string }
         Returns: undefined
@@ -3309,6 +3384,15 @@ export type Database = {
           p_id: string
           p_method: string
           p_notes: string
+          p_request: string
+        }
+        Returns: string
+      }
+      redeem_package_credit: {
+        Args: {
+          p_credit: string
+          p_item?: string
+          p_professional: string
           p_request: string
         }
         Returns: string
@@ -3342,6 +3426,23 @@ export type Database = {
         Returns: undefined
       }
       request_grace_unlock: { Args: Record<PropertyKey, never>; Returns: Json }
+      reverse_package_consumption: {
+        Args: { p_consumption: string; p_reason: string }
+        Returns: undefined
+      }
+      save_service_package: {
+        Args: {
+          p_description: string
+          p_establishment: string
+          p_items: Json
+          p_name: string
+          p_package?: string
+          p_price: number
+          p_status?: string
+          p_validity_days: number
+        }
+        Returns: string
+      }
       sell_service_package: {
         Args: {
           p_amount_paid?: number

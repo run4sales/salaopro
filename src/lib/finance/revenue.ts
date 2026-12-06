@@ -23,7 +23,7 @@ export async function fetchClientNames(establishmentId: string, clientIds: (stri
 }
 
 const SALE_COLUMNS =
-  "id, client_id, service_id, professional_id, appointment_id, amount, gross_amount, net_amount, paid_now, credit_used, fee_amount, payment_method, installments, notes, sale_date, deferred_amount, receivable_id";
+  "id, client_id, service_id, professional_id, appointment_id, amount, gross_amount, net_amount, paid_now, credit_used, fee_amount, payment_method, installments, notes, sale_date, deferred_amount, receivable_id, commission_base_amount";
 
 export type FinanceSale = SaleLike & {
   receivable_id?: string | null;
@@ -156,7 +156,7 @@ export async function fetchCommissionReport(
       kind: service?.kind === "product" ? "Produto" : "Serviço",
       paymentMethod: sale.payment_method ?? "—",
       saleStatus: "Finalizada",
-      paymentStatus: cashReceived !== null && Number(cashReceived) === 0 ? "Pago com crédito" : "Recebido",
+      paymentStatus: sale.payment_method === "Pacote" ? "Consumo de pacote" : cashReceived !== null && Number(cashReceived) === 0 ? "Pago com crédito" : "Recebido",
       notes: sale.notes ?? "—",
     };
   });

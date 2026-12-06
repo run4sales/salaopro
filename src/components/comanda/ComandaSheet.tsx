@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { recalcComandaTotals } from "@/lib/comanda";
 import { PdvDialog } from "./PdvDialog";
 import { ServiceSearchSelect } from "@/components/ServiceSearchSelect";
+import { ComandaPackageAction } from '@/components/packages/ComandaPackageAction';
 
 interface Props {
   open: boolean;
@@ -30,10 +31,11 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
     queryKey: ["comanda", comandaId],
     enabled: !!comandaId && open,
     queryFn: async () => {
+      if (!comandaId) throw new Error('Comanda não encontrada');
       const [c, items, services, professionals, clients] = await Promise.all([
-        supabase.from("comandas").select("*").eq("id", comandaId!).single(),
-        supabase.from("comanda_items").select("*").eq("comanda_id", comandaId!).order("created_at"),
-        supabase.from("services").select("id, name, price, commission_solo").eq("establishment_id", establishmentId).eq("active", true).order("name"),
+        supabase.from("comandas").select("*").eq("id", comandaId).single(),
+        supabase.from("comanda_items").select("*").eq("comanda_id", comandaId).order("created_at"),
+        supabase.from("services").select("id, name, price, commission_solo, kind").eq("establishment_id", establishmentId).eq("active", true).order("name"),
         supabase.from("professionals").select("id, name").eq("establishment_id", establishmentId).eq("active", true).order("name"),
         supabase.from("clients").select("id, name").eq("establishment_id", establishmentId),
       ]);
@@ -67,7 +69,7 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
     const { error } = await supabase.from("comanda_items").insert({
       establishment_id: establishmentId,
       comanda_id: comandaId,
-      kind: "service",
+      kind: svc.kind,
       service_id: svc.id,
       name: svc.name,
       qty: 1,
@@ -90,12 +92,14 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
       next.total = qty * unit;
       next.commission_amount = next.total * (Number(item?.commission_percentage ?? 0) / 100);
     }
-    await supabase.from("comanda_items").update(next).eq("id", id);
+    const {error} = await supabase.from("comanda_items").update(next).eq("id", id);
+    if(error) { toast.error(error.message); return; }
     refresh();
   };
 
   const removeItem = async (id: string) => {
-    await supabase.from("comanda_items").delete().eq("id", id);
+    const {error} = await supabase.from("comanda_items").delete().eq("id", id);
+    if(error) { toast.error(error.message); return; }
     refresh();
   };
 
@@ -109,7 +113,8 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
   const cancelComanda = async () => {
     if (!comandaId) return;
     if (!confirm("Cancelar comanda? O agendamento voltará para 'Agendado'.")) return;
-    await supabase.from("comandas").update({ status: "canceled", closed_at: new Date().toISOString() }).eq("id", comandaId);
+    const {error} = await supabase.from("comandas").update({ status: "canceled", closed_at: new Date().toISOString() }).eq("id", comandaId);
+    if(error) { toast.error(error.message); return; }
     if (data?.comanda?.appointment_id) {
       await supabase.from("appointments").update({ status: "scheduled" }).eq("id", data.comanda.appointment_id);
     }
@@ -136,18 +141,18 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
                 <div key={item.id} className="rounded-lg border p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="font-medium text-sm flex-1">{item.name}</div>
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeItem(item.id)}>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" disabled={item.payment_source==='package'} onClick={() => removeItem(item.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <Label className="text-[10px] text-muted-foreground">Qtd</Label>
-                      <Input type="number" min="1" defaultValue={item.qty} className="h-8" onBlur={(e) => updateItem(item.id, { qty: Number(e.target.value) })} />
+                      <Input type="number" min="1" disabled={item.payment_source==='package'} defaultValue={item.qty} className="h-8" onBlur={(e) => updateItem(item.id, { qty: Number(e.target.value) })} />
                     </div>
                     <div>
                       <Label className="text-[10px] text-muted-foreground">Preço</Label>
-                      <Input type="number" step="0.01" defaultValue={item.unit_price} className="h-8" onBlur={(e) => updateItem(item.id, { unit_price: Number(e.target.value) })} />
+                      <Input key={`${item.id}:${item.payment_source}`} type="number" step="0.01" disabled={item.payment_source==='package'} defaultValue={item.unit_price} className="h-8" onBlur={(e) => updateItem(item.id, { unit_price: Number(e.target.value) })} />
                     </div>
                     <div className="text-right">
                       <Label className="text-[10px] text-muted-foreground">Total</Label>
@@ -156,7 +161,7 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
                   </div>
                   <div>
                     <Label className="text-[10px] text-muted-foreground">Profissional</Label>
-                    <Select value={item.professional_id ?? ""} onValueChange={(v) => updateItem(item.id, { professional_id: v })}>
+                    <Select disabled={item.payment_source==='package'} value={item.professional_id ?? ""} onValueChange={(v) => updateItem(item.id, { professional_id: v })}>
                       <SelectTrigger className="h-8"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                       <SelectContent>
                         {(data?.professionals ?? []).map((p: any) => (
@@ -165,6 +170,7 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
                       </SelectContent>
                     </Select>
                   </div>
+                  {data?.comanda && <ComandaPackageAction establishmentId={establishmentId} clientId={data.comanda.client_id} item={item} onChanged={()=>{void refetch();}} />}
                 </div>
               ))}
             </div>
@@ -181,7 +187,7 @@ export function ComandaSheet({ open, onOpenChange, comandaId, establishmentId, o
                   const { error } = await supabase.from("comanda_items").insert({
                     establishment_id: establishmentId,
                     comanda_id: comandaId,
-                    kind: "service",
+                    kind: (svc as {kind?:string}).kind ?? 'service',
                     service_id: svc.id,
                     name: svc.name,
                     qty: 1,

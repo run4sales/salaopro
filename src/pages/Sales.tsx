@@ -43,6 +43,8 @@ import { Wallet } from "lucide-react";
 import { DeferredPaymentFields } from "@/components/receivables/DeferredPaymentFields";
 import { brazilToday } from "@/lib/finance/receivableRules";
 import { refreshReceivables } from "@/components/receivables/ReceivableDetails";
+import { PackagePurchaseDialog } from '@/components/packages/PackagePurchaseDialog';
+import { Package } from 'lucide-react';
 
 interface SimpleClient { id: string; name: string }
 interface SimpleService {
@@ -122,6 +124,7 @@ export default function Sales() {
   const [adjType, setAdjType] = useState<AdjustmentType>("value");
   const [adjValue, setAdjValue] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
+  const [packageOpen, setPackageOpen] = useState(false);
   const [useCredit, setUseCredit] = useState(false);
   const [creditAmount, setCreditAmount] = useState<string>("0");
   const [creditPromptOpen, setCreditPromptOpen] = useState(false);
@@ -476,6 +479,7 @@ export default function Sales() {
             </h1>
             <p className="text-xs text-muted-foreground">Selecione serviços ou produtos, profissionais e finalize em poucos cliques</p>
           </div>
+          {(establishmentRole==='owner'||establishmentRole==='admin')&&<Button variant="outline" size="sm" onClick={()=>setPackageOpen(true)}><Package className="mr-2 h-4 w-4"/>Vender pacote</Button>}
           {cart.length > 0 && (
             <Button variant="ghost" size="sm" onClick={resetSale} className="text-muted-foreground">
               <X className="h-4 w-4 mr-1" /> Limpar
@@ -888,6 +892,7 @@ export default function Sales() {
           </div>
         </aside>
       </main>
+      {profile&&<PackagePurchaseDialog open={packageOpen} onOpenChange={setPackageOpen} establishmentId={profile.id} clientId={clientId}/>}
       <ClientCreditPrompt
         open={creditPromptOpen}
         onOpenChange={setCreditPromptOpen}

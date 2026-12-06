@@ -35,3 +35,4 @@ Navigation persistence stores only validated route/selection primitives scoped b
 Receivables use manager-only transactional RPCs, locked balances and idempotent requests; immutable payments feed existing cash flow, while realized revenue excludes deferred sale amounts and includes later receipts once on their payment date.
 Report periods persist relative modes separately from custom endpoints and resolve them on the viewing day; this keeps rolling windows/current months fresh without changing saved custom ranges or agenda dates.
 Appointment comanda opening uses an authenticated, appointment-locked RPC for atomic header/items/status creation and retry reuse; a database trigger rejects duplicate direct inserts without deleting paid history.
+Packages use manager-only transactional RPCs, locked balances and request UUIDs; snapshot credits and protected zero-revenue redemption sales integrate commissions/stock without duplicating purchase revenue.

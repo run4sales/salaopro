@@ -1,5 +1,14 @@
 # Roadmap
 
+## Pacotes e combos
+- [x] Cadastro de pacotes com serviços, produtos, quantidades, preço e validade
+- [x] Venda vinculada ao cliente e consumo gradual com histórico e saldo
+- [x] Integrar PDV, comandas, CRM e financeiro sem duplicar receita
+- [x] Validar transações, retries, isolamento, 35 testes e telas desktop/mobile com dados simulados
+- [ ] Validar compra e consumo no navegador autenticado real (criação da conta de teste falhou no serviço de acesso)
+- [x] Definir entrega dos produtos e base de comissão: retirada posterior e preço avulso no consumo
+- [x] Retirada posterior com baixa somente na entrega e reversão auditada
+
 ## Comandas duplicadas
 - [x] Identificar duplicidades reais; cancelar 10 cópias abertas comprovadas sem apagar itens ou pagamentos
 - [x] Tornar abertura atômica e proteger pedidos simultâneos, pedidos diretos e novas tentativas

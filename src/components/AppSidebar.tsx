@@ -41,6 +41,7 @@ const groups = [
       { title: "Agenda Inteligente", url: "/agenda", icon: Calendar },
       { title: "Atendimentos", url: "/atendimentos", icon: PlayCircle },
       { title: "Gestão de Clientes", url: "/clients", icon: Users },
+      { title: "Pacotes e combos", url: "/packages", icon: Package },
     ],
   },
   {

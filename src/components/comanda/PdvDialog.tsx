@@ -83,6 +83,8 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
   });
 
   const availableCredit = Number(clientCredit ?? 0);
+  const normalItems = items.filter(item => item.payment_source !== 'package');
+  const hasPackage = normalItems.length !== items.length;
   const appliedCredit = useCredit ? Math.min(Number(creditAmount) || 0, availableCredit, total) : 0;
   const remainingToPay = Math.max(total - appliedCredit, 0);
 
@@ -127,6 +129,7 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
     if (!user) { toast.error("Faça login para finalizar a venda."); return; }
     if (payableNow > 0 && isCard && !machineId) { toast.error("Selecione a maquininha"); return; }
     if (items.length === 0) return;
+    if (deferred && hasPackage) { toast.error('Finalize os itens avulsos antes de usar pagamento a prazo com pacotes.'); return; }
     if (appliedCredit > availableCredit) { toast.error("Crédito insuficiente"); return; }
     lock.current = true;
     setSubmitting(true);
@@ -152,7 +155,7 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
       const feeRatio = feePct / 100;
       const instNum = isCard && (meta as any).cardType === "credit_installment" ? parseInt(installments, 10) : null;
 
-      const salesPayload = items.map((it) => {
+      const salesPayload = normalItems.map((it) => {
         const itemGross = Number((Number(it.total) * factor).toFixed(2));
         const itemCredit = Number((itemGross * creditFactor).toFixed(2));
         const itemCash = Number((itemGross - itemCredit).toFixed(2));
@@ -177,7 +180,7 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
         };
       });
 
-      const { data: insertedSales, error } = await insertSalesWithCreatorFallback(salesPayload);
+      const { data: insertedSales, error } = salesPayload.length ? await insertSalesWithCreatorFallback(salesPayload) : { data: [], error: null };
       if (error) throw error;
 
       // Aplica débito de crédito por venda (mantém histórico vinculado ao sale_id para estorno em cancelamento)
@@ -208,7 +211,7 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
         : [];
 
       await Promise.all((insertedSales ?? []).map((sale: any, index: number) => {
-        const item = items[index] ?? items.find((candidate) => candidate.service_id === sale.service_id);
+        const item = normalItems[index] ?? normalItems.find((candidate) => candidate.service_id === sale.service_id);
         const professionals = appointmentProfessionalIds.length > 0
           ? appointmentProfessionalIds.map((professionalId) => ({ professional_id: professionalId, role: "solo" }))
           : [{ professional_id: item?.professional_id, role: "solo" }];
@@ -338,7 +341,7 @@ export function PdvDialog({ open, onOpenChange, comanda, items, establishmentId,
             )}
           </div>
 
-          {(establishmentRole === "owner" || establishmentRole === "admin") && <DeferredPaymentFields enabled={deferred} onEnabled={setDeferred} paid={paidNow} onPaid={setPaidNow} due={due} onDue={setDue} total={remainingToPay} />}
+          {!hasPackage && (establishmentRole === "owner" || establishmentRole === "admin") && <DeferredPaymentFields enabled={deferred} onEnabled={setDeferred} paid={paidNow} onPaid={setPaidNow} due={due} onDue={setDue} total={remainingToPay} />}
           <Button className="w-full" onClick={finalize} disabled={submitting}>
             {submitting ? "Processando..." : "Confirmar pagamento"}
           </Button>

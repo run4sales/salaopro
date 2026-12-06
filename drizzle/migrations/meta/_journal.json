@@ -169,6 +169,27 @@
       "when": 1796591004895,
       "tag": "0023_restrict_subscription_plans_read",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796591703759,
+      "tag": "0024_package_catalog_atomic_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796591955685,
+      "tag": "0025_prepaid_package_sales_and_redemptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796592171743,
+      "tag": "0026_package_redemption_consistency_guards",
+      "breakpoints": true
     }
   ]
 }

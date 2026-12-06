@@ -40,6 +40,7 @@ export type SaleLike = {
   fee_amount?: number | null;
   deferred_amount?: number | null;
   receipt_id?: string | null;
+  commission_base_amount?: number | null;
   client_id?: string | null;
   sale_date?: string | null;
 };
@@ -153,7 +154,7 @@ export function buildCommissionEntries(
       const sale = saleById.get(link.sale_id) as SaleLike;
       const participants = participantsBySale.get(link.sale_id) ?? 1;
       const saleAmount = asNumber(sale.amount);
-      const baseAmount = round2(saleAmount / participants);
+      const baseAmount = round2(asNumber(sale.commission_base_amount ?? saleAmount) / participants);
       const percent = asNumber(link.commission_percentage);
       const stored = link.commission_amount;
       const commission =

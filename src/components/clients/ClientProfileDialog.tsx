@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { normalizeStatus, STATUS_LABELS } from "@/lib/appointmentStatus";
 import { ClientReceivables } from "@/components/receivables/ClientReceivables";
+import { CustomerPackages } from '@/components/packages/CustomerPackages';
 
 type ClientRecord = {
   id: string;
@@ -137,14 +138,7 @@ export function ClientProfileDialog({ client, open, onOpenChange, onEdit, tab, o
               </TabsContent>
 
               <TabsContent value="packages" className="space-y-3 pt-3">
-                {(data?.packages ?? []).length === 0 ? <Empty text="Nenhum pacote ou combo adquirido." /> : data?.packages.map((item) => (
-                  <div key={item.id} className="rounded-md border p-4">
-                    <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{item.service_packages?.name ?? "Pacote"}</p><p className="text-sm text-muted-foreground">Adquirido em {when(item.purchased_at)} · validade até {when(item.expires_at)}</p></div><Badge variant={item.status === "active" ? "default" : "secondary"}>{item.status}</Badge></div>
-                    <p className="mt-2 text-sm font-medium">Valor pago: {money(item.amount_paid)}</p>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">{(item.customer_package_credits ?? []).map((credit: any, index: number) => <div key={`${credit.services?.name}-${index}`} className="flex justify-between rounded-md bg-muted px-3 py-2 text-sm"><span>{credit.services?.name ?? "Serviço"}</span><strong>{credit.contracted - credit.used} de {credit.contracted}</strong></div>)}</div>
-                  </div>
-                ))}
-                {(data?.consumptions ?? []).filter((item) => item.benefit_type === "package").map((item) => <Usage key={item.id} item={item} />)}
+                <CustomerPackages key={client.id} establishmentId={client.establishment_id} clientId={client.id} />
               </TabsContent>
 
               <TabsContent value="subscriptions" className="space-y-3 pt-3">

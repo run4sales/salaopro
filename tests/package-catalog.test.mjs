@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {packageValidationError,packageRetailTotal} from '../src/lib/packageCatalog.ts';
+import {safeNavigationRoute} from '../src/lib/navigationPersistence.ts';
+const combo={name:'Cabelo, unha, pele e produto',description:'',price:250,validity_days:90,status:'active',items:[{service_id:'cabelo',quantity:2},{service_id:'unha',quantity:1},{service_id:'pele',quantity:1},{service_id:'produto',quantity:1}]};
+test('combo aceita serviços e produto com consumos contratados separados',()=>assert.equal(packageValidationError(combo),null));
+test('valor diferenciado não é sobrescrito pelo preço avulso',()=>{assert.equal(packageRetailTotal(combo.items,[{id:'cabelo',price:100},{id:'unha',price:30},{id:'pele',price:80},{id:'produto',price:50}]),360);assert.equal(combo.price,250)});
+test('quantidade precisa ser positiva',()=>assert.notEqual(packageValidationError({...combo,items:[{service_id:'cabelo',quantity:0}]}),null));
+test('não permite quantidade fracionada de sessão',()=>assert.notEqual(packageValidationError({...combo,items:[{service_id:'cabelo',quantity:1.5}]}),null));
+test('não permite créditos duplicados do mesmo item',()=>assert.notEqual(packageValidationError({...combo,items:[combo.items[0],combo.items[0]]}),null));
+test('validade não pode ser zero',()=>assert.notEqual(packageValidationError({...combo,validity_days:0}),null));
+test('preço não pode ser negativo',()=>assert.notEqual(packageValidationError({...combo,price:-1}),null));
+test('funcionário não restaura página gerencial de pacotes',()=>assert.equal(safeNavigationRoute('/packages','employee'),null));
+test('gestor restaura pacotes',()=>assert.equal(safeNavigationRoute('/packages','owner'),'/packages'));

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCommissionEntries,sumCommissions,sumRealizedRevenue,sumCashReceived,sumCommissionBase} from '../src/lib/finance/revenueRules.ts';
+const purchase={id:'purchase',amount:250,paid_now:250,commission_base_amount:0};
+const consumption={id:'consume',amount:0,paid_now:0,commission_base_amount:100};
+const links=[{sale_id:'purchase',professional_id:'seller',commission_percentage:0,commission_amount:0},{sale_id:'consume',professional_id:'hairdresser',commission_percentage:40,commission_amount:40}];
+test('R$250 de compra mais consumo posterior preserva caixa e receita de R$250',()=>{assert.equal(sumRealizedRevenue([purchase,consumption]),250);assert.equal(sumCashReceived([purchase,consumption]),250);});
+test('comissão de 40% usa R$100 avulso, não R$0 do consumo nem R$250 do combo',()=>{const entries=buildCommissionEntries([purchase,consumption],links);assert.equal(sumCommissions(entries),40);assert.equal(sumCommissionBase(entries),100);assert.equal(entries.find(row=>row.professionalId==='hairdresser').baseAmount,100);});
+test('compra não antecipa comissão de serviço não realizado',()=>assert.equal(sumCommissions(buildCommissionEntries([purchase],links)),0));
+test('base avulsa pode ratear comissões sem criar receita adicional',()=>{const rows=buildCommissionEntries([consumption],[{sale_id:'consume',professional_id:'one',commission_percentage:40},{sale_id:'consume',professional_id:'two',commission_percentage:40}]);assert.equal(sumCommissions(rows),40);assert.equal(sumCommissionBase(rows),100);});
