@@ -190,6 +190,13 @@
       "when": 1796592171743,
       "tag": "0026_package_redemption_consistency_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796644730176,
+      "tag": "0027_fix_package_tenant_trigger",
+      "breakpoints": true
     }
   ]
 }
